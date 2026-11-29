@@ -8,6 +8,10 @@ import com.example.flores.data.ProductModel
 data class ProductEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
+
+    // Identificador original del documento en Firebase.
+    val firebaseId: String? = null,
+
     val name: String,
     val description: String,
     val category: String,
@@ -16,6 +20,7 @@ data class ProductEntity(
     val minStock: Int
 )
 
+// Convierte un registro de Room al modelo utilizado por la aplicación.
 fun ProductEntity.toModel(): ProductModel {
     return ProductModel(
         id = id,
@@ -28,6 +33,7 @@ fun ProductEntity.toModel(): ProductModel {
     )
 }
 
+// Convierte un producto al registro que se guarda en Room.
 fun ProductModel.toEntity(): ProductEntity {
     return ProductEntity(
         id = id,

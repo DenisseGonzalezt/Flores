@@ -1,3 +1,4 @@
+
 package com.example.flores.data.local
 
 import androidx.room.Entity
@@ -8,6 +9,10 @@ import com.example.flores.data.ItemModel
 data class ItemEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
+
+    // Identificador del documento en Firebase.
+    val firebaseId: String? = null,
+
     val title: String,
     val description: String,
     val isUrgent: Boolean,

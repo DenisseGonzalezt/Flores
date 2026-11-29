@@ -7,14 +7,15 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-// Incluye las tablas de pedidos, productos y clientes.
+// Incluye pedidos, productos, clientes y cambios pendientes.
 @Database(
     entities = [
         ItemEntity::class,
         ProductEntity::class,
-        CustomerEntity::class
+        CustomerEntity::class,
+        SyncOperationEntity::class
     ],
-    version = 4,
+    version = 6,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -28,12 +29,15 @@ abstract class AppDatabase : RoomDatabase() {
     // Acceso a los clientes.
     abstract fun customerDao(): CustomerDao
 
+    // Acceso a los cambios pendientes de sincronización.
+    abstract fun syncOperationDao(): SyncOperationDao
+
     companion object {
 
         @Volatile
         private var Instance: AppDatabase? = null
 
-        // Agrega la tabla de clientes sin eliminar las tablas anteriores.
+        // Agrega la tabla de clientes sin eliminar las anteriores.
         private val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
@@ -52,6 +56,34 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        // Agrega la tabla de operaciones pendientes.
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS sync_operations (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        collectionName TEXT NOT NULL,
+                        documentId TEXT NOT NULL,
+                        operation TEXT NOT NULL,
+                        payload TEXT NOT NULL,
+                        createdAt INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+
+                // Índice para buscar cambios por colección y documento.
+                db.execSQL(
+                    """
+                    CREATE INDEX IF NOT EXISTS
+                    index_sync_operations_collectionName_documentId
+                    ON sync_operations (collectionName, documentId)
+                    """.trimIndent()
+                )
+            }
+        }
+
         // Obtiene una única instancia de la base de datos.
         fun getDatabase(context: Context): AppDatabase {
             return Instance ?: synchronized(this) {
@@ -60,10 +92,24 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "flores_database"
                 )
-                    .addMigrations(MIGRATION_3_4)
+                    .addMigrations(
+                        MIGRATION_3_4,
+                        MIGRATION_4_5,
+                        MIGRATION_5_6
+                    )
                     .build()
                     .also { Instance = it }
             }
         }
+
+        // Agrega el identificador de Firebase a los productos.
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE products ADD COLUMN firebaseId TEXT"
+                )
+            }
+        }
     }
+
 }
