@@ -12,8 +12,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -54,24 +55,30 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.flores.R
 import com.example.flores.data.ProductModel
+import com.example.flores.ui.utils.FloresContentType
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InventoryScreen(
+    contentType: FloresContentType = FloresContentType.LIST_ONLY,
+    showMenuButton: Boolean = true,
     onNavigateToProductForm: () -> Unit,
     onOpenDrawer: () -> Unit,
     viewModel: InventoryViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val gridColumns = if (contentType == FloresContentType.LIST_AND_DETAIL) 2 else 1
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Catálogo e Inventario") },
                 navigationIcon = {
-                    IconButton(onClick = onOpenDrawer) {
-                        Icon(Icons.Default.Menu, contentDescription = "Menú")
+                    if (showMenuButton) {
+                        IconButton(onClick = onOpenDrawer) {
+                            Icon(Icons.Default.Menu, contentDescription = "Menú")
+                        }
                     }
                 }
             )
@@ -149,10 +156,12 @@ fun InventoryScreen(
                         )
                     }
                     else -> {
-                        LazyColumn(
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(gridColumns),
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             items(items = uiState.products, key = { it.id }) { product ->
                                 ProductInventoryCard(
@@ -169,7 +178,6 @@ fun InventoryScreen(
             }
         }
 
-        // Diálogo para agregar lote de stock
         uiState.batchDialogProduct?.let { targetProduct ->
             AddBatchDialog(
                 productName = targetProduct.name,

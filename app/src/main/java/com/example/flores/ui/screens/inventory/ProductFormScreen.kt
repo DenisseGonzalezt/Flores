@@ -2,6 +2,7 @@ package com.example.flores.ui.screens.inventory
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -33,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -41,6 +44,7 @@ import com.example.flores.R
 import com.example.flores.data.AppContainer
 import com.example.flores.data.ProductModel
 import com.example.flores.data.ProductRepository
+import com.example.flores.ui.theme.FloresTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -146,104 +150,119 @@ fun ProductFormScreen(
             )
         }
     ) { paddingValues ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(scrollState)
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(paddingValues),
+            contentAlignment = Alignment.TopCenter
         ) {
-            OutlinedTextField(
-                value = uiState.nameInput,
-                onValueChange = { viewModel.onNameChanged(it) },
-                label = { Text("Nombre de la flor o arreglo") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            OutlinedTextField(
-                value = uiState.descriptionInput,
-                onValueChange = { viewModel.onDescriptionChanged(it) },
-                label = { Text(stringResource(id = R.string.label_description)) },
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            OutlinedTextField(
-                value = uiState.priceInput,
-                onValueChange = { viewModel.onPriceChanged(it) },
-                label = { Text(stringResource(id = R.string.inv_input_price)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 600.dp)
+                    .verticalScroll(scrollState)
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 OutlinedTextField(
-                    value = uiState.stockInput,
-                    onValueChange = { viewModel.onStockChanged(it) },
-                    label = { Text("Lote inicial (Stock)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    value = uiState.nameInput,
+                    onValueChange = { viewModel.onNameChanged(it) },
+                    label = { Text("Nombre de la flor o arreglo") },
                     singleLine = true,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.fillMaxWidth()
                 )
+
+                Spacer(modifier = Modifier.height(12.dp))
 
                 OutlinedTextField(
-                    value = uiState.minStockInput,
-                    onValueChange = { viewModel.onMinStockChanged(it) },
-                    label = { Text(stringResource(id = R.string.inv_input_min_stock)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = stringResource(id = R.string.label_category),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.align(Alignment.Start)
-            )
-
-            productCategories.forEach { category ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { viewModel.onCategorySelected(category) }
-                        .padding(vertical = 4.dp)
-                ) {
-                    RadioButton(
-                        selected = (uiState.selectedCategory == category),
-                        onClick = { viewModel.onCategorySelected(category) }
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = category)
-                }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            if (uiState.isSaving) {
-                CircularProgressIndicator()
-            } else {
-                Button(
-                    onClick = { viewModel.saveProduct(onSuccess = onBack) },
+                    value = uiState.descriptionInput,
+                    onValueChange = { viewModel.onDescriptionChanged(it) },
+                    label = { Text(stringResource(id = R.string.label_description)) },
                     modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedTextField(
+                    value = uiState.priceInput,
+                    onValueChange = { viewModel.onPriceChanged(it) },
+                    label = { Text(stringResource(id = R.string.inv_input_price)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(text = stringResource(id = R.string.btn_save))
+                    OutlinedTextField(
+                        value = uiState.stockInput,
+                        onValueChange = { viewModel.onStockChanged(it) },
+                        label = { Text("Lote inicial (Stock)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    OutlinedTextField(
+                        value = uiState.minStockInput,
+                        onValueChange = { viewModel.onMinStockChanged(it) },
+                        label = { Text(stringResource(id = R.string.inv_input_min_stock)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(
+                    text = stringResource(id = R.string.label_category),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.align(Alignment.Start)
+                )
+
+                productCategories.forEach { category ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { viewModel.onCategorySelected(category) }
+                            .padding(vertical = 4.dp)
+                    ) {
+                        RadioButton(
+                            selected = (uiState.selectedCategory == category),
+                            onClick = { viewModel.onCategorySelected(category) }
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(text = category)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                if (uiState.isSaving) {
+                    CircularProgressIndicator()
+                } else {
+                    Button(
+                        onClick = { viewModel.saveProduct(onSuccess = onBack) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(text = stringResource(id = R.string.btn_save))
+                    }
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true, device = "spec:width=1280dp,height=800dp,dpi=240")
+@Composable
+fun ProductFormTabletPreview() {
+    FloresTheme {
+        ProductFormScreen(onBack = {})
     }
 }

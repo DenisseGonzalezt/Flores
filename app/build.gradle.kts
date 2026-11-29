@@ -74,4 +74,7 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+    // Adaptar pantallas
+    implementation("androidx.compose.material3:material3-window-size-class")
 }
