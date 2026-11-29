@@ -11,6 +11,37 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface ProductDao {
 
+    // Guarda varios productos descargados de Firebase en Room.
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertProducts(products: List<ProductEntity>)
+
+    // Busca un producto usando su identificador de Firebase.
+    @Query("SELECT * FROM products WHERE firebaseId = :firebaseId LIMIT 1")
+    suspend fun getProductByFirebaseId(firebaseId: String): ProductEntity?
+
+    // Actualiza los productos descargados sin cambiar su ID local.
+    @Query("""
+    UPDATE products
+    SET name = :name,
+        description = :description,
+        category = :category,
+        price = :price,
+        stock = :stock,
+        minStock = :minStock
+    WHERE firebaseId = :firebaseId
+""")
+    suspend fun updateProductFromFirebase(
+        firebaseId: String,
+        name: String,
+        description: String,
+        category: String,
+        price: Double,
+        stock: Int,
+        minStock: Int
+    )
+
+
+
     @Query("SELECT * FROM products ORDER BY name ASC")
     fun getAllProducts(): Flow<List<ProductEntity>>
 
@@ -27,7 +58,7 @@ interface ProductDao {
     suspend fun addStockBatch(id: Int, quantity: Int)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertProduct(product: ProductEntity)
+    suspend fun insertProduct(product: ProductEntity): Long
 
     @Update
     suspend fun updateProduct(product: ProductEntity)

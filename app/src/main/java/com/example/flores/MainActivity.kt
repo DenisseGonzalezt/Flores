@@ -15,12 +15,18 @@ import com.example.flores.data.ThemeAndLocaleManager
 import com.example.flores.ui.navigation.AppNavigation
 import com.example.flores.ui.theme.FloresTheme
 import java.util.Locale
+import com.example.flores.data.sync.SyncScheduler
+
 
 class MainActivity : ComponentActivity() {
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Programa la sincronización cuando exista conexión a internet.
+        SyncScheduler.scheduleSync(this)
+
 
         setContent {
             val isDarkMode by ThemeAndLocaleManager.isDarkMode.collectAsState()

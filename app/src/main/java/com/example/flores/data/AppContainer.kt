@@ -9,16 +9,23 @@ import com.example.flores.data.network.ApiService
 import com.example.flores.data.network.ItemRepositoryNetwork
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import com.google.firebase.FirebaseApp
 
 object AppContainer {
 
     // 1. Repositorios de Firebase Firestore (Remote Cloud).
+    // Repositorio de artículos con funcionamiento offline-first.
     val itemRepository: ItemRepository by lazy {
-        ItemRepositoryFirebase()
+        ItemRepositoryOfflineFirst(
+            FirebaseApp.getInstance().applicationContext
+        )
     }
 
+    // Repositorio de productos con funcionamiento offline-first.
     val productRepository: ProductRepository by lazy {
-        ProductRepositoryFirebase()
+        ProductRepositoryOfflineFirst(
+            FirebaseApp.getInstance().applicationContext
+        )
     }
 
     // Repositorio para registrar usuarios e iniciar sesión con Firebase.
@@ -40,15 +47,22 @@ object AppContainer {
         ItemRepositoryNetwork(apiService)
     }
 
-    // 3. Instancias de los repositorios locales de Room (SQLite).
     fun getLocalRepository(context: Context): ItemRepository {
         val database = AppDatabase.getDatabase(context)
-        return ItemRepositoryLocal(database.itemDao())
+
+        return ItemRepositoryLocal(
+            context = context,
+            itemDao = database.itemDao()
+        )
     }
 
     fun getLocalProductRepository(context: Context): ProductRepository {
         val database = AppDatabase.getDatabase(context)
-        return ProductRepositoryLocal(database.productDao())
+
+        return ProductRepositoryLocal(
+            context = context,
+            productDao = database.productDao()
+        )
     }
 
     // 4. Repositorio local para administrar los clientes.
